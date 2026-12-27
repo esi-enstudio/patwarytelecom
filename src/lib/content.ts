@@ -76,10 +76,10 @@ export const OPERATION_SEED: Array<[string, string, string, number]> = [
 ];
 
 export const CONTACT_SEED = {
-	phone: '01918537111',
-	alt_phone: '01918537111',
+	phone: '০১৯১৮-৫৩৭১১১',
+	alt_phone: '০১৯১৮-৫৩৭১১১',
 	email: 'patwarytelecom@gmail.com',
-	address: '"Kichukhon" Patwary Complex 2nd Floor, Bangabondhu Road, Bhairab-2350, Kishoregonj.',
+	address: '“কিচুখন” পাটোয়ারি কমপ্লেক্স, ২য় তল, বঙ্গবন্ধু রোড, ভৈরব-২৩৫০, কিশোরগঞ্জ।',
 	hours: 'শনি – বৃহস্পতি: সকাল ৮টা – রাত ৯টা (শুক্রবার বন্ধ)',
 	facebook: '',
 };
@@ -101,3 +101,7 @@ export const UPDATE_PLACEHOLDER_CONTACT_SQL = `UPDATE contacts SET phone = ?, al
 // Upgrade the opening-hours wording without touching any other manually edited contact fields.
 export const UPDATE_HOURS_SQL = `UPDATE contacts SET hours = ?
 	WHERE id = 1 AND hours IN ('শনি – বৃহস্পতি: সকাল ১০টা – সন্ধ্যা ৭টা (শুক্রবার বন্ধ)', 'সকাল ৮টা – রাত ৯টা')`;
+
+// Convert previously stored English phone/address to the Bangla display format.
+export const UPDATE_CONTACT_BANGLA_SQL = `UPDATE contacts SET phone = ?, alt_phone = ?, address = ?
+	WHERE id = 1 AND (phone IN ('01918537111', '+8801918537111') OR address LIKE '%Kichukhon%' OR address LIKE '%আপনার এলাকা%')`;

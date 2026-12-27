@@ -7,6 +7,7 @@ import {
 	OFFER_SEED,
 	NORMALIZE_OPERATIONS_SQL,
 	OPERATION_SEED,
+	UPDATE_CONTACT_BANGLA_SQL,
 	UPDATE_HOURS_SQL,
 	UPDATE_PLACEHOLDER_CONTACT_SQL,
 	type Contact,
@@ -52,6 +53,7 @@ function createD1Store(db: D1Like): SiteStore {
 				const c = CONTACT_SEED;
 				await db.prepare(UPDATE_PLACEHOLDER_CONTACT_SQL).bind(c.phone, c.alt_phone, c.email, c.address, c.hours).run();
 				await db.prepare(UPDATE_HOURS_SQL).bind(c.hours).run();
+				await db.prepare(UPDATE_CONTACT_BANGLA_SQL).bind(c.phone, c.alt_phone, c.address).run();
 			}
 			const offerCount = (await db.prepare('SELECT COUNT(*) AS count FROM offers').first<{ count: number }>())?.count ?? 0;
 			const opCount = (await db.prepare('SELECT COUNT(*) AS count FROM operations').first<{ count: number }>())?.count ?? 0;
@@ -127,6 +129,7 @@ function createNodeStore(getDatabase: () => {
 			const c = CONTACT_SEED;
 			db.prepare(UPDATE_PLACEHOLDER_CONTACT_SQL).run(c.phone, c.alt_phone, c.email, c.address, c.hours);
 			db.prepare(UPDATE_HOURS_SQL).run(c.hours);
+			db.prepare(UPDATE_CONTACT_BANGLA_SQL).run(c.phone, c.alt_phone, c.address);
 		}
 
 		const offerCount = (db.prepare('SELECT COUNT(*) AS count FROM offers').get() as { count: number }).count;
