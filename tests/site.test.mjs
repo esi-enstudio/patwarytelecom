@@ -29,7 +29,10 @@ test('SQLite content seeds offers, operations and contact, and reads them back',
 
 	const contact = await getContact();
 	assert.equal(contact.id, 1);
-	assert.ok(contact.phone.length > 0);
+	assert.equal(contact.phone, '01918537111');
+	assert.equal(contact.email, 'patwarytelecom@gmail.com');
+	assert.match(contact.address, /Bhairab-2350, Kishoregonj/);
+	assert.equal(contact.hours, 'শনি – বৃহস্পতি: সকাল ৮টা – রাত ৯টা (শুক্রবার বন্ধ)');
 
 	const categories = await getOfferCategories();
 	assert.equal(categories[0], 'সব');

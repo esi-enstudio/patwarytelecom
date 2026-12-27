@@ -7,6 +7,8 @@ import {
 	OFFER_SEED,
 	NORMALIZE_OPERATIONS_SQL,
 	OPERATION_SEED,
+	UPDATE_HOURS_SQL,
+	UPDATE_PLACEHOLDER_CONTACT_SQL,
 	type Contact,
 	type Offer,
 	type Operation,
@@ -46,6 +48,11 @@ function createD1Store(db: D1Like): SiteStore {
 				await db.prepare(ddl).run();
 			}
 			await db.prepare(NORMALIZE_OPERATIONS_SQL).run();
+			{
+				const c = CONTACT_SEED;
+				await db.prepare(UPDATE_PLACEHOLDER_CONTACT_SQL).bind(c.phone, c.alt_phone, c.email, c.address, c.hours).run();
+				await db.prepare(UPDATE_HOURS_SQL).bind(c.hours).run();
+			}
 			const offerCount = (await db.prepare('SELECT COUNT(*) AS count FROM offers').first<{ count: number }>())?.count ?? 0;
 			const opCount = (await db.prepare('SELECT COUNT(*) AS count FROM operations').first<{ count: number }>())?.count ?? 0;
 			const contactCount = (await db.prepare('SELECT COUNT(*) AS count FROM contacts').first<{ count: number }>())?.count ?? 0;
@@ -116,6 +123,11 @@ function createNodeStore(getDatabase: () => {
 		const db = getDatabase();
 		for (const ddl of DDL_STATEMENTS) db.exec(ddl);
 		db.prepare(NORMALIZE_OPERATIONS_SQL).run();
+		{
+			const c = CONTACT_SEED;
+			db.prepare(UPDATE_PLACEHOLDER_CONTACT_SQL).run(c.phone, c.alt_phone, c.email, c.address, c.hours);
+			db.prepare(UPDATE_HOURS_SQL).run(c.hours);
+		}
 
 		const offerCount = (db.prepare('SELECT COUNT(*) AS count FROM offers').get() as { count: number }).count;
 		const opCount = (db.prepare('SELECT COUNT(*) AS count FROM operations').get() as { count: number }).count;

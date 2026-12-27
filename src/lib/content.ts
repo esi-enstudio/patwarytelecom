@@ -76,12 +76,12 @@ export const OPERATION_SEED: Array<[string, string, string, number]> = [
 ];
 
 export const CONTACT_SEED = {
-	phone: '+880 1XXX-XXXXXX',
-	alt_phone: '+880 1XXX-XXXXXX',
-	email: 'info@patwarytelecom.com',
-	address: 'আপনার এলাকা, জেলা, বাংলাদেশ',
-	hours: 'শনি – বৃহস্পতি: সকাল ১০টা – সন্ধ্যা ৭টা (শুক্রবার বন্ধ)',
-	facebook: 'https://facebook.com/',
+	phone: '01918537111',
+	alt_phone: '01918537111',
+	email: 'patwarytelecom@gmail.com',
+	address: '"Kichukhon" Patwary Complex 2nd Floor, Bangabondhu Road, Bhairab-2350, Kishoregonj.',
+	hours: 'শনি – বৃহস্পতি: সকাল ৮টা – রাত ৯টা (শুক্রবার বন্ধ)',
+	facebook: '',
 };
 
 // One-time normalization for databases already seeded with older wording.
@@ -93,3 +93,11 @@ export const NORMALIZE_OPERATIONS_SQL = `UPDATE operations
 export const INSERT_OFFER_SQL = `INSERT INTO offers (title, description, price, validity, category, badge, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`;
 export const INSERT_OPERATION_SQL = `INSERT INTO operations (title, description, icon, sort_order) VALUES (?, ?, ?, ?)`;
 export const INSERT_CONTACT_SQL = `INSERT INTO contacts (id, phone, alt_phone, email, address, hours, facebook) VALUES (1, ?, ?, ?, ?, ?, ?)`;
+
+// Replace placeholder contact details in databases seeded before the real info was provided.
+export const UPDATE_PLACEHOLDER_CONTACT_SQL = `UPDATE contacts SET phone = ?, alt_phone = ?, email = ?, address = ?, hours = ?, facebook = ''
+	WHERE id = 1 AND (phone LIKE '%XXXX%' OR email = 'info@patwarytelecom.com' OR address LIKE '%আপনার এলাকা%' OR hours LIKE '%শুক্রবার বন্ধ%' OR facebook = 'https://facebook.com/')`;
+
+// Upgrade the opening-hours wording without touching any other manually edited contact fields.
+export const UPDATE_HOURS_SQL = `UPDATE contacts SET hours = ?
+	WHERE id = 1 AND hours IN ('শনি – বৃহস্পতি: সকাল ১০টা – সন্ধ্যা ৭টা (শুক্রবার বন্ধ)', 'সকাল ৮টা – রাত ৯টা')`;
