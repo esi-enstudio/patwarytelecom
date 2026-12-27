@@ -46,13 +46,14 @@ All commands are run from the root of the project, from a terminal:
 ## Website
 
 The site is a Bengali-language website for Patwary Telecom, a Banglalink
-Distribution House. It presents the house's operations, current offers,
-about information, and contact details for all visitors (retailers, RSOs, and
-general customers). Offers can be filtered by category on the page.
+Distribution House. It presents the house's operations, about information,
+and contact details for all visitors (retailers, RSOs, and general customers).
+The offers section links to Banglalink's official prepaid internet offers page
+(`https://banglalink.net/prepaid/internet`) instead of showing static offers.
 
-Content lives in SQLite (`offers`, `operations`, `contacts` tables) and is
-seeded automatically with sample data on first request. The home page reads
-from the database on each request (`prerender = false`), so changes appear
+Operations and contact details live in SQLite (`operations`, `contacts` tables)
+and are seeded automatically with sample data on first request. The home page
+reads from the database on each request (`prerender = false`), so changes appear
 without rebuilding.
 
 ## SQLite and Cloudflare D1

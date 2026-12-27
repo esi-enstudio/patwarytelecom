@@ -1,7 +1,9 @@
 ---
+import { BANGLALINK_INTERNET_OFFERS_URL } from '../lib/content.ts';
+
 const links = [
 	{ href: '#operations', label: 'আমাদের কাজ' },
-	{ href: '#offers', label: 'অফারসমূহ' },
+	{ href: BANGLALINK_INTERNET_OFFERS_URL, label: 'অফারসমূহ', external: true },
 	{ href: '#about', label: 'আমাদের সম্পর্কে' },
 	{ href: '#contact', label: 'যোগাযোগ' },
 ];
@@ -31,7 +33,7 @@ const links = [
 		<nav class="main-nav" id="main-nav" aria-label="প্রধান নেভিগেশন">
 			<ul class="nav-links">
 				{links.map((link) => (
-					<li><a class="nav-link" href={link.href}>{link.label}</a></li>
+					<li><a class="nav-link" href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined}>{link.label}</a></li>
 				))}
 			</ul>
 			<a class="btn btn-primary nav-cta" href="#contact">যোগাযোগ করুন</a>

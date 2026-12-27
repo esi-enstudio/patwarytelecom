@@ -1,13 +1,4 @@
-export type Offer = {
-	id: number;
-	title: string;
-	description: string;
-	price: string;
-	validity: string;
-	category: string;
-	badge: string;
-	sort_order: number;
-};
+export const BANGLALINK_INTERNET_OFFERS_URL = 'https://banglalink.net/prepaid/internet';
 
 export type Operation = {
 	id: number;
@@ -28,17 +19,6 @@ export type Contact = {
 };
 
 export const DDL_STATEMENTS = [
-	`CREATE TABLE IF NOT EXISTS offers (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		title TEXT NOT NULL,
-		description TEXT NOT NULL,
-		price TEXT NOT NULL,
-		validity TEXT NOT NULL,
-		category TEXT NOT NULL,
-		badge TEXT NOT NULL DEFAULT '',
-		sort_order INTEGER NOT NULL DEFAULT 0,
-		active INTEGER NOT NULL DEFAULT 1
-	)`,
 	`CREATE TABLE IF NOT EXISTS operations (
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		title TEXT NOT NULL,
@@ -55,15 +35,6 @@ export const DDL_STATEMENTS = [
 		hours TEXT NOT NULL,
 		facebook TEXT NOT NULL
 	)`,
-];
-
-export const OFFER_SEED: Array<[string, string, string, string, string, string, number]> = [
-	['স্টার্টার সিম অফার', 'নতুন Banglalink SIM-এ আকর্ষণীয় welcome bonus, কম কলরেট ও ডাটা সুবিধা।', 'ফ্রি বোনাস', '৭ দিন', 'SIM', 'জনপ্রিয়', 1],
-	['মাসিক ইন্টারনেট প্যাক', 'নিয়মিত ইন্টারনেট ব্যবহারকারীদের জন্য সাশ্রয়ী মাসিক ডাটা প্যাক।', '৳২৯৯', '৩০ দিন', 'Internet', 'সেরা মূল্য', 2],
-	['টকটাইম বান্ডেল', 'যেকোনো লোকাল নম্বরে বেশি মিনিট, সাশ্রয়ী দামে।', '৳৯৯', '৩০ দিন', 'Voice', 'নতুন', 3],
-	['রিটেইলার স্পেশাল কমিশন', 'নির্ধারিত রিচার্জ ও অ্যাক্টিভেশনে রিটেইলারদের জন্য বিশেষ কমিশন সুবিধা।', 'কমিশন', 'চলমান', 'Retailer', 'রিটেইলার', 4],
-	['ডাটা + মিনিট কম্বো', 'ইন্টারনেট ও মিনিট একসাথে—এক প্যাকেই সব সুবিধা।', '৳১৯৯', '৩০ দিন', 'Combo', 'হট', 5],
-	['মিনিট অফার', 'নির্দিষ্ট পরিমাণ মিনিট কেনাকাটায় অতিরিক্ত বোনাস মিনিট।', '৳৫৪', '৭ দিন', 'Voice', 'অফার', 6],
 ];
 
 export const OPERATION_SEED: Array<[string, string, string, number]> = [
@@ -90,7 +61,6 @@ export const NORMALIZE_OPERATIONS_SQL = `UPDATE operations
 		description = replace(replace(description, 'DSR', 'RSO'), 'easyload/রিচার্জ', 'iTop-up রিচার্জ')
 	WHERE title LIKE '%DSR%' OR description LIKE '%DSR%' OR title LIKE '%easyload/%' OR description LIKE '%easyload/%'`;
 
-export const INSERT_OFFER_SQL = `INSERT INTO offers (title, description, price, validity, category, badge, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`;
 export const INSERT_OPERATION_SQL = `INSERT INTO operations (title, description, icon, sort_order) VALUES (?, ?, ?, ?)`;
 export const INSERT_CONTACT_SQL = `INSERT INTO contacts (id, phone, alt_phone, email, address, hours, facebook) VALUES (1, ?, ?, ?, ?, ?, ?)`;
 

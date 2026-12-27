@@ -1,4 +1,6 @@
 ---
+import { BANGLALINK_INTERNET_OFFERS_URL } from '../lib/content.ts';
+
 const year = new Date().getFullYear();
 ---
 
@@ -26,7 +28,7 @@ const year = new Date().getFullYear();
 				<ul>
 					<li><a href="#home">হোম</a></li>
 					<li><a href="#operations">আমাদের কাজ</a></li>
-					<li><a href="#offers">অফারসমূহ</a></li>
+					<li><a href={BANGLALINK_INTERNET_OFFERS_URL} target="_blank" rel="noopener noreferrer">অফারসমূহ</a></li>
 					<li><a href="#about">আমাদের সম্পর্কে</a></li>
 					<li><a href="#contact">যোগাযোগ</a></li>
 				</ul>
@@ -37,7 +39,7 @@ const year = new Date().getFullYear();
 					<li><a href="#operations">SIM বিতরণ</a></li>
 					<li><a href="#operations">রিটেইলার সাপোর্ট</a></li>
 					<li><a href="#operations">রিচার্জ সাপ্লাই</a></li>
-					<li><a href="#offers">চলমান অফার</a></li>
+					<li><a href={BANGLALINK_INTERNET_OFFERS_URL} target="_blank" rel="noopener noreferrer">চলমান অফার</a></li>
 				</ul>
 			</div>
 		</nav>

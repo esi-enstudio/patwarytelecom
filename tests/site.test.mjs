@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-test('SQLite content seeds offers, operations and contact, and reads them back', async (t) => {
+test('SQLite content seeds operations and contact, and reads them back', async (t) => {
 	const temporaryDirectory = mkdtempSync(join(tmpdir(), 'patwary-content-'));
 	const previousDatabasePath = process.env.DATABASE_PATH;
 	process.env.DATABASE_PATH = join(temporaryDirectory, 'content.sqlite');
@@ -18,11 +18,10 @@ test('SQLite content seeds offers, operations and contact, and reads them back',
 		rmSync(temporaryDirectory, { recursive: true, force: true });
 	});
 
-	const { getOffers, getOperations, getContact, getOfferCategories, getSiteStore } = await import('../src/lib/site.ts');
+	const { getOperations, getContact, getSiteStore } = await import('../src/lib/site.ts');
+	const { BANGLALINK_INTERNET_OFFERS_URL } = await import('../src/lib/content.ts');
 
-	const offers = await getOffers();
-	assert.ok(offers.length >= 6);
-	assert.ok(offers.every((o) => typeof o.title === 'string' && typeof o.price === 'string'));
+	assert.equal(BANGLALINK_INTERNET_OFFERS_URL, 'https://banglalink.net/prepaid/internet');
 
 	const operations = await getOperations();
 	assert.ok(operations.length >= 6);
@@ -34,13 +33,8 @@ test('SQLite content seeds offers, operations and contact, and reads them back',
 	assert.match(contact.address, /“কিছুক্ষণ”.*ভৈরব-২৩৫০, কিশোরগঞ্জ/);
 	assert.equal(contact.hours, 'শনি – বৃহস্পতি: সকাল ৮টা – রাত ৯টা (শুক্রবার বন্ধ)');
 
-	const categories = await getOfferCategories();
-	assert.equal(categories[0], 'সব');
-	assert.ok(categories.length > 1);
-
 	assert.equal((await getSiteStore()).backend, 'node-sqlite');
 
 	// Seeding again must not duplicate rows.
-	assert.equal((await getOffers()).length, offers.length);
 	assert.equal((await getOperations()).length, operations.length);
 });
