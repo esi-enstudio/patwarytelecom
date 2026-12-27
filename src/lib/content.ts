@@ -79,7 +79,7 @@ export const CONTACT_SEED = {
 	phone: '০১৯১৮-৫৩৭১১১',
 	alt_phone: '০১৯১৮-৫৩৭১১১',
 	email: 'patwarytelecom@gmail.com',
-	address: '“কিচুখন” পাটোয়ারি কমপ্লেক্স, ২য় তল, বঙ্গবন্ধু রোড, ভৈরব-২৩৫০, কিশোরগঞ্জ।',
+	address: '“কিছুক্ষণ” পাটোয়ারি কমপ্লেক্স, ২য় তল, বঙ্গবন্ধু রোড, ভৈরব-২৩৫০, কিশোরগঞ্জ।',
 	hours: 'শনি – বৃহস্পতি: সকাল ৮টা – রাত ৯টা (শুক্রবার বন্ধ)',
 	facebook: '',
 };
@@ -104,4 +104,4 @@ export const UPDATE_HOURS_SQL = `UPDATE contacts SET hours = ?
 
 // Convert previously stored English phone/address to the Bangla display format.
 export const UPDATE_CONTACT_BANGLA_SQL = `UPDATE contacts SET phone = ?, alt_phone = ?, address = ?
-	WHERE id = 1 AND (phone IN ('01918537111', '+8801918537111') OR address LIKE '%Kichukhon%' OR address LIKE '%আপনার এলাকা%')`;
+	WHERE id = 1 AND (phone IN ('01918537111', '+8801918537111') OR address LIKE '%Kichukhon%' OR address LIKE '%কিচুখন%' OR address LIKE '%আপনার এলাকা%')`;
