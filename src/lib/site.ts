@@ -5,6 +5,7 @@ import {
 	INSERT_OFFER_SQL,
 	INSERT_OPERATION_SQL,
 	OFFER_SEED,
+	RENAME_DSR_TO_RSO_SQL,
 	OPERATION_SEED,
 	type Contact,
 	type Offer,
@@ -44,6 +45,7 @@ function createD1Store(db: D1Like): SiteStore {
 			for (const ddl of DDL_STATEMENTS) {
 				await db.prepare(ddl).run();
 			}
+			await db.prepare(RENAME_DSR_TO_RSO_SQL).run();
 			const offerCount = (await db.prepare('SELECT COUNT(*) AS count FROM offers').first<{ count: number }>())?.count ?? 0;
 			const opCount = (await db.prepare('SELECT COUNT(*) AS count FROM operations').first<{ count: number }>())?.count ?? 0;
 			const contactCount = (await db.prepare('SELECT COUNT(*) AS count FROM contacts').first<{ count: number }>())?.count ?? 0;
@@ -113,6 +115,7 @@ function createNodeStore(getDatabase: () => {
 		initialized = true;
 		const db = getDatabase();
 		for (const ddl of DDL_STATEMENTS) db.exec(ddl);
+		db.prepare(RENAME_DSR_TO_RSO_SQL).run();
 
 		const offerCount = (db.prepare('SELECT COUNT(*) AS count FROM offers').get() as { count: number }).count;
 		const opCount = (db.prepare('SELECT COUNT(*) AS count FROM operations').get() as { count: number }).count;

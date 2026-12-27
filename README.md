@@ -47,7 +47,7 @@ All commands are run from the root of the project, from a terminal:
 
 The site is a Bengali-language website for Patwary Telecom, a Banglalink
 Distribution House. It presents the house's operations, current offers,
-about information, and contact details for all visitors (retailers, DSRs, and
+about information, and contact details for all visitors (retailers, RSOs, and
 general customers). Offers can be filtered by category on the page.
 
 Content lives in SQLite (`offers`, `operations`, `contacts` tables) and is
