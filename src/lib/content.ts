@@ -69,7 +69,7 @@ export const OFFER_SEED: Array<[string, string, string, string, string, string, 
 export const OPERATION_SEED: Array<[string, string, string, number]> = [
 	['SIM ও কানেকশন বিতরণ', 'নতুন Banglalink SIM, রিপ্লেসমেন্ট ও প্রয়োজনীয় ডকুমেন্টেশন সহ দ্রুত কানেকশন সেবা প্রদান করি।', 'sim', 1],
 	['রিটেইলার ও RSO সাপোর্ট', 'আমাদের অধীনে কাজ করা রিটেইলার ও RSO-দের অনবোর্ডিং, ট্রেনিং এবং দৈনন্দিন সহায়তা দেওয়া হয়।', 'people', 2],
-	['রিচার্জ ও লোড সাপ্লাই', 'নির্ভরযোগ্য easyload/রিচার্জ ব্যালেন্স সাপ্লাই, যাতে রিটেইলাররা সবসময় সার্ভিস চালু রাখতে পারে।', 'recharge', 3],
+	['রিচার্জ ও লোড সাপ্লাই', 'নির্ভরযোগ্য iTop-up রিচার্জ ব্যালেন্স সাপ্লাই, যাতে রিটেইলাররা সবসময় সার্ভিস চালু রাখতে পারে।', 'recharge', 3],
 	['অফার ও ক্যাম্পেইন বাস্তবায়ন', 'Banglalink-এর চলমান অফার ও ক্যাম্পেইন সঠিকভাবে রিটেইলার ও গ্রাহকের কাছে পৌঁছে দেই।', 'offer', 4],
 	['গ্রাহক সেবা সহায়তা', 'SIM সংক্রান্ত সমস্যা, অফার তথ্য ও সাধারণ জিজ্ঞাসায় আমরা সহায়তা করে থাকি।', 'support', 5],
 	['স্টক ও রিপোর্টিং', 'নিয়মিত স্টক ম্যানেজমেন্ট, বিক্রয় রিপোর্টিং ও স্বচ্ছ হিসাব ব্যবস্থাপনা নিশ্চিত করি।', 'report', 6],
@@ -84,8 +84,11 @@ export const CONTACT_SEED = {
 	facebook: 'https://facebook.com/',
 };
 
-// One-time normalization for databases already seeded before the DSR -> RSO rename.
-export const RENAME_DSR_TO_RSO_SQL = `UPDATE operations SET title = replace(title, 'DSR', 'RSO'), description = replace(description, 'DSR', 'RSO') WHERE title LIKE '%DSR%' OR description LIKE '%DSR%'`;
+// One-time normalization for databases already seeded with older wording.
+export const NORMALIZE_OPERATIONS_SQL = `UPDATE operations
+	SET title = replace(replace(title, 'DSR', 'RSO'), 'easyload/রিচার্জ', 'iTop-up রিচার্জ'),
+		description = replace(replace(description, 'DSR', 'RSO'), 'easyload/রিচার্জ', 'iTop-up রিচার্জ')
+	WHERE title LIKE '%DSR%' OR description LIKE '%DSR%' OR title LIKE '%easyload/%' OR description LIKE '%easyload/%'`;
 
 export const INSERT_OFFER_SQL = `INSERT INTO offers (title, description, price, validity, category, badge, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)`;
 export const INSERT_OPERATION_SQL = `INSERT INTO operations (title, description, icon, sort_order) VALUES (?, ?, ?, ?)`;
