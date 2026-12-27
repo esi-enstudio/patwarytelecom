@@ -1,6 +1,10 @@
 # build output
 dist/
 
+# SQLite database files
+*.sqlite
+*.sqlite-*
+
 # generated types
 .astro/
 

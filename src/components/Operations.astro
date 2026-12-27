@@ -1,0 +1,103 @@
+---
+import { getOperations } from '../lib/site.ts';
+
+const operations = getOperations();
+
+const icons: Record<string, string> = {
+	sim: `<rect x="7" y="3" width="10" height="18" rx="2"/><line x1="10" y1="17" x2="14" y2="17"/>`,
+	people: `<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>`,
+	recharge: `<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>`,
+	offer: `<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>`,
+	support: `<path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/><path d="M21 16v2a2 2 0 0 1-2 2h-5"/>`,
+	report: `<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>`,
+};
+---
+
+<section class="section" id="operations">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">আমাদের কাজ</p>
+			<h2>আমরা যেভাবে সেবা দিই</h2>
+			<p>
+				Patwary Telecom শুধু একটি দোকান নয়—এটি একটি পূর্ণাঙ্গ Banglalink Distribution House।
+				SIM বিতরণ থেকে রিটেইলার সাপোর্ট, প্রতিটি ধাপে আমরা পাশে আছি।
+			</p>
+		</div>
+
+		<div class="ops-grid">
+			{operations.map((op) => (
+				<article class="op-card">
+					<div class="op-icon" aria-hidden="true">
+						<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" set:html={icons[op.icon] || icons.support} />
+					</div>
+					<h3 class="op-title">{op.title}</h3>
+					<p class="op-desc">{op.description}</p>
+				</article>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.ops-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+
+	.op-card {
+		background: #ffffff;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 28px 26px;
+		transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+	}
+
+	.op-card:hover {
+		box-shadow: var(--shadow);
+		border-color: #e4cdc1;
+		transform: translateY(-2px);
+	}
+
+	.op-icon {
+		width: 52px;
+		height: 52px;
+		background: var(--orange-soft);
+		color: var(--orange);
+		border-radius: 12px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 20px;
+	}
+
+	.op-title {
+		font-size: 20px;
+		font-weight: 700;
+		color: var(--ink);
+		margin-bottom: 10px;
+		line-height: 1.35;
+		font-family: 'Hind Siliguri', sans-serif;
+	}
+
+	.op-desc {
+		font-size: 16px;
+		color: var(--ink-muted);
+		line-height: 1.8;
+	}
+
+	@media (max-width: 980px) {
+		.ops-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 600px) {
+		.ops-grid {
+			grid-template-columns: 1fr;
+		}
+		.op-card {
+			padding: 24px 22px;
+		}
+	}
+</style>

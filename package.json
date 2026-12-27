@@ -8,10 +8,16 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "start": "node ./dist/server/entry.mjs",
     "preview": "astro preview",
+    "test": "node --experimental-strip-types --test",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.2",
     "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
   }
 }

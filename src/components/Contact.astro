@@ -1,0 +1,202 @@
+---
+import { getContact } from '../lib/site.ts';
+
+const contact = getContact();
+---
+
+<section class="section section-alt" id="contact">
+	<div class="container">
+		<div class="section-head">
+			<p class="eyebrow">যোগাযোগ</p>
+			<h2>আমাদের সাথে কথা বলুন</h2>
+			<p>
+				অফার, SIM বিতরণ, রিটেইলার সাপোর্ট বা যেকোনো তথ্যের জন্য সরাসরি আমাদের সাথে যোগাযোগ করুন।
+			</p>
+		</div>
+
+		<div class="contact-grid">
+			<div class="contact-cards">
+				<a class="contact-card" href={`tel:${contact.phone.replace(/\s+/g, '')}`}>
+					<span class="contact-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+					</span>
+					<div>
+						<p class="contact-label">ফোন</p>
+						<p class="contact-value">{contact.phone}</p>
+					</div>
+				</a>
+
+				<a class="contact-card" href={`mailto:${contact.email}`}>
+					<span class="contact-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+					</span>
+					<div>
+						<p class="contact-label">ইমেইল</p>
+						<p class="contact-value">{contact.email}</p>
+					</div>
+				</a>
+
+				<div class="contact-card">
+					<span class="contact-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+					</span>
+					<div>
+						<p class="contact-label">ঠিকানা</p>
+						<p class="contact-value">{contact.address}</p>
+					</div>
+				</div>
+
+				<div class="contact-card">
+					<span class="contact-icon" aria-hidden="true">
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+					</span>
+					<div>
+						<p class="contact-label">খোলার সময়</p>
+						<p class="contact-value">{contact.hours}</p>
+					</div>
+				</div>
+			</div>
+
+			<div class="contact-action">
+				<div class="action-card">
+					<span class="action-eyebrow">দ্রুত সহায়তা</span>
+					<h3>সরাসরি কল বা মেসেজ করুন</h3>
+					<p>আপনার প্রশ্নের দ্রুত উত্তর পেতে আমাদের হাউসে কল করুন অথবা Facebook-এ মেসেজ পাঠান।</p>
+					<div class="action-btns">
+						<a class="btn btn-primary" href={`tel:${contact.phone.replace(/\s+/g, '')}`}>কল করুন</a>
+						<a class="btn btn-outline" href={contact.facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.contact-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+		gap: 28px;
+		align-items: stretch;
+	}
+
+	.contact-cards {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 18px;
+	}
+
+	.contact-card {
+		background: #fff;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		padding: 24px;
+		display: flex;
+		align-items: flex-start;
+		gap: 16px;
+		text-decoration: none;
+		color: inherit;
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+
+	a.contact-card:hover {
+		border-color: #e4c3b4;
+		box-shadow: var(--shadow);
+	}
+
+	.contact-icon {
+		width: 46px;
+		height: 46px;
+		background: var(--orange-soft);
+		color: var(--orange);
+		border-radius: 10px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+	}
+
+	.contact-label {
+		font-size: 13px;
+		font-weight: 700;
+		color: #7a706b;
+		margin-bottom: 4px;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		font-family: 'Plus Jakarta Sans', sans-serif;
+	}
+
+	.contact-value {
+		font-size: 16px;
+		font-weight: 600;
+		color: var(--ink);
+		line-height: 1.6;
+		word-break: break-word;
+	}
+
+	.action-card {
+		height: 100%;
+		background: #1d1b1a;
+		color: #fff;
+		border-radius: var(--radius);
+		padding: 32px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.action-eyebrow {
+		font-family: 'Plus Jakarta Sans', sans-serif;
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: #ff9d78;
+		margin-bottom: 14px;
+	}
+
+	.action-card h3 {
+		font-size: 26px;
+		margin-bottom: 12px;
+		line-height: 1.3;
+		font-family: 'Hind Siliguri', sans-serif;
+	}
+
+	.action-card p {
+		font-size: 16px;
+		color: #c9c1bd;
+		line-height: 1.8;
+		margin-bottom: 26px;
+	}
+
+	.action-btns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+
+	.action-card .btn-outline {
+		color: #fff;
+		border-color: #5a5350;
+	}
+
+	.action-card .btn-outline:hover {
+		border-color: #ff9d78;
+		color: #ff9d78;
+	}
+
+	@media (max-width: 960px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.contact-cards {
+			grid-template-columns: 1fr;
+		}
+		.action-card {
+			padding: 26px;
+		}
+	}
+</style>
