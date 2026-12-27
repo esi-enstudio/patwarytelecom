@@ -8,6 +8,9 @@ dist/
 # generated types
 .astro/
 
+# Cloudflare build output and local state
+.cloudflare/
+
 # dependencies
 node_modules/
 

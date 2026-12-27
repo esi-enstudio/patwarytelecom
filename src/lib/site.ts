@@ -1,134 +1,195 @@
-import { getDatabase } from './db.ts';
+import {
+	CONTACT_SEED,
+	DDL_STATEMENTS,
+	INSERT_CONTACT_SQL,
+	INSERT_OFFER_SQL,
+	INSERT_OPERATION_SQL,
+	OFFER_SEED,
+	OPERATION_SEED,
+	type Contact,
+	type Offer,
+	type Operation,
+} from './content.ts';
 
-export type Offer = {
-	id: number;
-	title: string;
-	description: string;
-	price: string;
-	validity: string;
-	category: string;
-	badge: string;
-	sort_order: number;
+export type { Contact, Offer, Operation };
+
+type Statement = {
+	bind(...values: unknown[]): Statement;
+	all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+	first<T = Record<string, unknown>>(): Promise<T | null>;
+	run(): Promise<unknown>;
 };
 
-export type Operation = {
-	id: number;
-	title: string;
-	description: string;
-	icon: string;
-	sort_order: number;
+type D1Like = {
+	prepare(sql: string): Statement;
+	batch(statements: Statement[]): Promise<unknown[]>;
+	exec(sql: string): Promise<{ count: number; duration: number }>;
 };
 
-function seed() {
-	const db = getDatabase();
-	db.exec(`
-		CREATE TABLE IF NOT EXISTS offers (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			title TEXT NOT NULL,
-			description TEXT NOT NULL,
-			price TEXT NOT NULL,
-			validity TEXT NOT NULL,
-			category TEXT NOT NULL,
-			badge TEXT NOT NULL DEFAULT '',
-			sort_order INTEGER NOT NULL DEFAULT 0,
-			active INTEGER NOT NULL DEFAULT 1
-		);
+export type SiteStore = {
+	backend: 'd1' | 'node-sqlite';
+	getOffers(category?: string): Promise<Offer[]>;
+	getOfferCategories(): Promise<string[]>;
+	getOperations(): Promise<Operation[]>;
+	getContact(): Promise<Contact>;
+	sqliteVersion(): Promise<string | undefined>;
+};
 
-		CREATE TABLE IF NOT EXISTS operations (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			title TEXT NOT NULL,
-			description TEXT NOT NULL,
-			icon TEXT NOT NULL,
-			sort_order INTEGER NOT NULL DEFAULT 0
-		);
+function createD1Store(db: D1Like): SiteStore {
+	let initialized: Promise<void> | undefined;
 
-		CREATE TABLE IF NOT EXISTS contacts (
-			id INTEGER PRIMARY KEY CHECK (id = 1),
-			phone TEXT NOT NULL,
-			alt_phone TEXT NOT NULL,
-			email TEXT NOT NULL,
-			address TEXT NOT NULL,
-			hours TEXT NOT NULL,
-			facebook TEXT NOT NULL
-		);
-	`);
+	function init() {
+		if (initialized) return initialized;
+		initialized = (async () => {
+			for (const ddl of DDL_STATEMENTS) {
+				await db.prepare(ddl).run();
+			}
+			const offerCount = (await db.prepare('SELECT COUNT(*) AS count FROM offers').first<{ count: number }>())?.count ?? 0;
+			const opCount = (await db.prepare('SELECT COUNT(*) AS count FROM operations').first<{ count: number }>())?.count ?? 0;
+			const contactCount = (await db.prepare('SELECT COUNT(*) AS count FROM contacts').first<{ count: number }>())?.count ?? 0;
 
-	const offerCount = db.prepare('SELECT COUNT(*) AS count FROM offers').get() as { count: number };
-	if (offerCount.count === 0) {
-		const insert = db.prepare(`
-			INSERT INTO offers (title, description, price, validity, category, badge, sort_order)
-			VALUES (?, ?, ?, ?, ?, ?, ?)
-		`);
-		const offers = [
-			['স্টার্টার সিম অফার', 'নতুন Banglalink SIM-এ আকর্ষণীয় welcome bonus, কম কলরেট ও ডাটা সুবিধা।', 'ফ্রি বোনাস', '৭ দিন', 'SIM', 'জনপ্রিয়', 1],
-			['মাসিক ইন্টারনেট প্যাক', 'নিয়মিত ইন্টারনেট ব্যবহারকারীদের জন্য সাশ্রয়ী মাসিক ডাটা প্যাক।', '৳২৯৯', '৩০ দিন', 'Internet', 'সেরা মূল্য', 2],
-			['টকটাইম বান্ডেল', 'যেকোনো লোকাল নম্বরে বেশি মিনিট, সাশ্রয়ী দামে।', '৳৯৯', '৩০ দিন', 'Voice', 'নতুন', 3],
-			['রিটেইলার স্পেশাল কমিশন', 'নির্ধারিত রিচার্জ ও অ্যাক্টিভেশনে রিটেইলারদের জন্য বিশেষ কমিশন সুবিধা।', 'কমিশন', 'চলমান', 'Retailer', 'রিটেইলার', 4],
-			['ডাটা + মিনিট কম্বো', 'ইন্টারনেট ও মিনিট একসাথে—এক প্যাকেই সব সুবিধা।', '৳১৯৯', '৩০ দিন', 'Combo', 'হট', 5],
-			['মিনিট অফার', 'নির্দিষ্ট পরিমাণ মিনিট কেনাকাটায় অতিরিক্ত বোনাস মিনিট।', '৳৫৪', '৭ দিন', 'Voice', 'অফার', 6],
-		];
-		for (const o of offers) insert.run(...o);
+			const statements: Statement[] = [];
+			if (offerCount === 0) {
+				for (const row of OFFER_SEED) statements.push(db.prepare(INSERT_OFFER_SQL).bind(...row));
+			}
+			if (opCount === 0) {
+				for (const row of OPERATION_SEED) statements.push(db.prepare(INSERT_OPERATION_SQL).bind(...row));
+			}
+			if (contactCount === 0) {
+				const c = CONTACT_SEED;
+				statements.push(db.prepare(INSERT_CONTACT_SQL).bind(c.phone, c.alt_phone, c.email, c.address, c.hours, c.facebook));
+			}
+			if (statements.length > 0) {
+				await db.batch(statements);
+			}
+		})();
+		return initialized;
 	}
 
-	const opCount = db.prepare('SELECT COUNT(*) AS count FROM operations').get() as { count: number };
-	if (opCount.count === 0) {
-		const insert = db.prepare(`
-			INSERT INTO operations (title, description, icon, sort_order)
-			VALUES (?, ?, ?, ?)
-		`);
-		const ops = [
-			['SIM ও কানেকশন বিতরণ', 'নতুন Banglalink SIM, রিপ্লেসমেন্ট ও প্রয়োজনীয় ডকুমেন্টেশন সহ দ্রুত কানেকশন সেবা প্রদান করি।', 'sim', 1],
-			['রিটেইলার ও DSR সাপোর্ট', 'আমাদের অধীনে কাজ করা রিটেইলার ও DSR-দের অনবোর্ডিং, ট্রেনিং এবং দৈনন্দিন সহায়তা দেওয়া হয়।', 'people', 2],
-			['রিচার্জ ও লোড সাপ্লাই', 'নির্ভরযোগ্য easyload/রিচার্জ ব্যালেন্স সাপ্লাই, যাতে রিটেইলাররা সবসময় সার্ভিস চালু রাখতে পারে।', 'recharge', 3],
-			['অফার ও ক্যাম্পেইন বাস্তবায়ন', 'Banglalink-এর চলমান অফার ও ক্যাম্পেইন সঠিকভাবে রিটেইলার ও গ্রাহকের কাছে পৌঁছে দেই।', 'offer', 4],
-			['গ্রাহক সেবা সহায়তা', 'SIM সংক্রান্ত সমস্যা, অফার তথ্য ও সাধারণ জিজ্ঞাসায় আমরা সহায়তা করে থাকি।', 'support', 5],
-			['স্টক ও রিপোর্টিং', 'নিয়মিত স্টক ম্যানেজমেন্ট, বিক্রয় রিপোর্টিং ও স্বচ্ছ হিসাব ব্যবস্থাপনা নিশ্চিত করি।', 'report', 6],
-		];
-		for (const o of ops) insert.run(...o);
-	}
-
-	const contactCount = db.prepare('SELECT COUNT(*) AS count FROM contacts').get() as { count: number };
-	if (contactCount.count === 0) {
-		db.prepare(`
-			INSERT INTO contacts (id, phone, alt_phone, email, address, hours, facebook)
-			VALUES (1, ?, ?, ?, ?, ?, ?)
-		`).run(
-			'+880 1XXX-XXXXXX',
-			'+880 1XXX-XXXXXX',
-			'info@patwarytelecom.com',
-			'আপনার এলাকা, জেলা, বাংলাদেশ',
-			'শনি – বৃহস্পতি: সকাল ১০টা – সন্ধ্যা ৭টা (শুক্রবার বন্ধ)',
-			'https://facebook.com/'
-		);
-	}
-}
-
-export function getOffers(category?: string): Offer[] {
-	seed();
-	const db = getDatabase();
-	if (category && category !== 'সব') {
-		return db.prepare('SELECT * FROM offers WHERE active = 1 AND category = ? ORDER BY sort_order, id').all(category) as unknown as Offer[];
-	}
-	return db.prepare('SELECT * FROM offers WHERE active = 1 ORDER BY sort_order, id').all() as unknown as Offer[];
-}
-
-export function getOfferCategories(): string[] {
-	seed();
-	const db = getDatabase();
-	const rows = db.prepare('SELECT DISTINCT category FROM offers WHERE active = 1 ORDER BY category').all() as { category: string }[];
-	return ['সব', ...rows.map((r) => r.category)];
-}
-
-export function getOperations(): Operation[] {
-	seed();
-	const db = getDatabase();
-	return db.prepare('SELECT * FROM operations ORDER BY sort_order, id').all() as unknown as Operation[];
-}
-
-export function getContact() {
-	seed();
-	const db = getDatabase();
-	return db.prepare('SELECT * FROM contacts WHERE id = 1').get() as {
-		phone: string; alt_phone: string; email: string; address: string; hours: string; facebook: string;
+	return {
+		backend: 'd1',
+		async getOffers(category) {
+			await init();
+			const stmt = category && category !== 'সব'
+				? db.prepare('SELECT * FROM offers WHERE active = 1 AND category = ? ORDER BY sort_order, id').bind(category)
+				: db.prepare('SELECT * FROM offers WHERE active = 1 ORDER BY sort_order, id');
+			return (await stmt.all<Offer>()).results;
+		},
+		async getOfferCategories() {
+			await init();
+			const rows = (await db.prepare('SELECT DISTINCT category FROM offers WHERE active = 1 ORDER BY category').all<{ category: string }>()).results;
+			return ['সব', ...rows.map((r) => r.category)];
+		},
+		async getOperations() {
+			await init();
+			return (await db.prepare('SELECT * FROM operations ORDER BY sort_order, id').all<Operation>()).results;
+		},
+		async getContact() {
+			await init();
+			const row = await db.prepare('SELECT * FROM contacts WHERE id = 1').first<Contact>();
+			if (!row) throw new Error('Contact row missing');
+			return row;
+		},
+		async sqliteVersion() {
+			// D1 does not allow sqlite_version(); confirm the SQLite connection instead.
+			await db.prepare('SELECT 1 AS ok').first();
+			return 'D1 SQLite';
+		},
 	};
+}
+
+function createNodeStore(getDatabase: () => {
+	exec(sql: string): unknown;
+	prepare(sql: string): {
+		all(...args: unknown[]): unknown;
+		get(...args: unknown[]): unknown;
+		run(...args: unknown[]): unknown;
+	};
+}): SiteStore {
+	let initialized = false;
+
+	function init() {
+		if (initialized) return;
+		initialized = true;
+		const db = getDatabase();
+		for (const ddl of DDL_STATEMENTS) db.exec(ddl);
+
+		const offerCount = (db.prepare('SELECT COUNT(*) AS count FROM offers').get() as { count: number }).count;
+		const opCount = (db.prepare('SELECT COUNT(*) AS count FROM operations').get() as { count: number }).count;
+		const contactCount = (db.prepare('SELECT COUNT(*) AS count FROM contacts').get() as { count: number }).count;
+
+		if (offerCount === 0) {
+			const insert = db.prepare(INSERT_OFFER_SQL);
+			for (const row of OFFER_SEED) insert.run(...row);
+		}
+		if (opCount === 0) {
+			const insert = db.prepare(INSERT_OPERATION_SQL);
+			for (const row of OPERATION_SEED) insert.run(...row);
+		}
+		if (contactCount === 0) {
+			const c = CONTACT_SEED;
+			db.prepare(INSERT_CONTACT_SQL).run(c.phone, c.alt_phone, c.email, c.address, c.hours, c.facebook);
+		}
+	}
+
+	return {
+		backend: 'node-sqlite',
+		async getOffers(category) {
+			init();
+			const db = getDatabase();
+			if (category && category !== 'সব') {
+				return db.prepare('SELECT * FROM offers WHERE active = 1 AND category = ? ORDER BY sort_order, id').all(category) as Offer[];
+			}
+			return db.prepare('SELECT * FROM offers WHERE active = 1 ORDER BY sort_order, id').all() as Offer[];
+		},
+		async getOfferCategories() {
+			init();
+			const rows = getDatabase().prepare('SELECT DISTINCT category FROM offers WHERE active = 1 ORDER BY category').all() as { category: string }[];
+			return ['সব', ...rows.map((r) => r.category)];
+		},
+		async getOperations() {
+			init();
+			return getDatabase().prepare('SELECT * FROM operations ORDER BY sort_order, id').all() as Operation[];
+		},
+		async getContact() {
+			init();
+			return getDatabase().prepare('SELECT * FROM contacts WHERE id = 1').get() as Contact;
+		},
+		async sqliteVersion() {
+			return (getDatabase().prepare('SELECT sqlite_version() AS version').get() as { version: string } | undefined)?.version;
+		},
+	};
+}
+
+let storePromise: Promise<SiteStore> | undefined;
+
+export function getSiteStore(): Promise<SiteStore> {
+	if (storePromise) return storePromise;
+	storePromise = (async () => {
+		try {
+			const { env } = await import('cloudflare:workers');
+			if (env.DB) return createD1Store(env.DB as unknown as D1Like);
+		} catch {
+			// Running outside Cloudflare Workers (local dev / Node tests).
+		}
+		const { getDatabase } = await import(/* @vite-ignore */ './db.ts');
+		return createNodeStore(getDatabase);
+	})();
+	return storePromise;
+}
+
+export async function getOffers(category?: string): Promise<Offer[]> {
+	return (await getSiteStore()).getOffers(category);
+}
+
+export async function getOfferCategories(): Promise<string[]> {
+	return (await getSiteStore()).getOfferCategories();
+}
+
+export async function getOperations(): Promise<Operation[]> {
+	return (await getSiteStore()).getOperations();
+}
+
+export async function getContact(): Promise<Contact> {
+	return (await getSiteStore()).getContact();
 }

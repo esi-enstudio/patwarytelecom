@@ -1,7 +1,7 @@
 ---
 import { getOperations } from '../lib/site.ts';
 
-const operations = getOperations();
+const operations = await getOperations();
 
 const icons: Record<string, string> = {
 	sim: `<rect x="7" y="3" width="10" height="18" rx="2"/><line x1="10" y1="17" x2="14" y2="17"/>`,

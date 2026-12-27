@@ -36,9 +36,9 @@ All commands are run from the root of the project, from a terminal:
 | :------------------------ | :----------------------------------------------- |
 | `npm install`             | Installs dependencies                            |
 | `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run start`           | Starts the built Node server                     |
-| `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run build`           | Build the site for Cloudflare                    |
+| `npm run preview`         | Preview the Cloudflare build locally             |
+| `npm run deploy`          | Build and deploy to Cloudflare (D1 auto-created) |
 | `npm test`                | Runs the SQLite tests                            |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
@@ -51,35 +51,46 @@ about information, and contact details for all visitors (retailers, DSRs, and
 general customers). Offers can be filtered by category on the page.
 
 Content lives in SQLite (`offers`, `operations`, `contacts` tables) and is
-seeded automatically with sample data on first request. Edit those rows in
-`data/patwary-telecom.sqlite` to update offers, operations, and contact details.
-The home page reads from SQLite on each request (`prerender = false`), so changes
-appear without rebuilding.
+seeded automatically with sample data on first request. The home page reads
+from the database on each request (`prerender = false`), so changes appear
+without rebuilding.
 
-## SQLite
+## SQLite and Cloudflare D1
 
-The app uses Node's built-in SQLite support and requires Node.js `>=22.23.4`.
-The database opens lazily on the first request that reads site content or
-`/api/health`.
-
-By default, SQLite stores data in `data/patwary-telecom.sqlite`. Set
-`DATABASE_PATH` to use another absolute or working-directory-relative path:
+Locally (Node.js `>=22.23.4`), the app uses Node's built-in `node:sqlite`.
+By default it stores data in `data/patwary-telecom.sqlite`. Set `DATABASE_PATH`
+to use another path:
 
 ```sh
 DATABASE_PATH=/var/lib/patwary-telecom.sqlite npm run dev
 ```
 
-For production, build and start the standalone Node server:
+On Cloudflare, the same SQLite tables run on **D1** (bound as `env.DB` in
+`cloudflare.config.ts`). `src/lib/site.ts` picks D1 in the Workers runtime and
+`node:sqlite` locally, with identical table schema and seed data.
+
+## Deploy to Cloudflare
+
+Astro 7's Cloudflare adapter deploys to Cloudflare Workers with static assets
+(the current replacement for Cloudflare Pages, in the same "Workers & Pages"
+dashboard section).
 
 ```sh
-npm run build
-DATABASE_PATH=/var/lib/patwary-telecom.sqlite npm run start
+npx cf auth login     # one-time sign-in
+npm run deploy        # cf deploy — provisions the D1 database on first deploy
 ```
 
-The server must have a writable, persistent filesystem at the chosen database
-path. On hosts with ephemeral filesystems, mount persistent storage and point
-`DATABASE_PATH` to it; otherwise database contents will be lost when the
-instance is replaced.
+`cf deploy` creates the `patwary-telecom-db` D1 database automatically because
+`cloudflare.config.ts` declares `bindings.d1({ name: 'patwary-telecom-db' })`
+without a fixed `id`. To edit live offers/contact details, use `npx cf d1 ...`
+or edit the D1 database in the Cloudflare dashboard; the site creates missing
+tables and inserts sample rows only when a table is empty.
+
+To verify without uploading or credentials:
+
+```sh
+npx cf deploy --dry-run
+```
 
 ## 👀 Want to learn more?
 

@@ -1,8 +1,8 @@
 ---
 import { getOffers, getOfferCategories } from '../lib/site.ts';
 
-const categories = getOfferCategories();
-const offers = getOffers();
+const categories = await getOfferCategories();
+const offers = await getOffers();
 ---
 
 <section class="section section-alt" id="offers">

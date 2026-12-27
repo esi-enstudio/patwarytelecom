@@ -1,16 +1,14 @@
-import { getDatabase } from '../../lib/db.ts';
+import { getSiteStore } from '../../lib/site.ts';
 
 export const prerender = false;
 
-export function GET(): Response {
-	const result = getDatabase()
-		.prepare('SELECT sqlite_version() AS version')
-		.get();
-	const sqliteVersion = result?.version;
+export async function GET(): Promise<Response> {
+	const store = await getSiteStore();
+	const sqliteVersion = await store.sqliteVersion();
 
 	if (typeof sqliteVersion !== 'string') {
 		throw new Error('SQLite version query returned no version');
 	}
 
-	return Response.json({ ok: true, sqliteVersion });
+	return Response.json({ ok: true, sqliteVersion, backend: store.backend });
 }

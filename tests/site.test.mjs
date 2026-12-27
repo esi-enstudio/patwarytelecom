@@ -18,24 +18,26 @@ test('SQLite content seeds offers, operations and contact, and reads them back',
 		rmSync(temporaryDirectory, { recursive: true, force: true });
 	});
 
-	const { getOffers, getOperations, getContact, getOfferCategories } = await import('../src/lib/site.ts');
+	const { getOffers, getOperations, getContact, getOfferCategories, getSiteStore } = await import('../src/lib/site.ts');
 
-	const offers = getOffers();
+	const offers = await getOffers();
 	assert.ok(offers.length >= 6);
 	assert.ok(offers.every((o) => typeof o.title === 'string' && typeof o.price === 'string'));
 
-	const operations = getOperations();
+	const operations = await getOperations();
 	assert.ok(operations.length >= 6);
 
-	const contact = getContact();
+	const contact = await getContact();
 	assert.equal(contact.id, 1);
 	assert.ok(contact.phone.length > 0);
 
-	const categories = getOfferCategories();
+	const categories = await getOfferCategories();
 	assert.equal(categories[0], 'সব');
 	assert.ok(categories.length > 1);
 
+	assert.equal((await getSiteStore()).backend, 'node-sqlite');
+
 	// Seeding again must not duplicate rows.
-	assert.equal(getOffers().length, offers.length);
-	assert.equal(getOperations().length, operations.length);
+	assert.equal((await getOffers()).length, offers.length);
+	assert.equal((await getOperations()).length, operations.length);
 });

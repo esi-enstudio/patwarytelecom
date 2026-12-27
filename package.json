@@ -8,16 +8,20 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "start": "node ./dist/server/entry.mjs",
     "preview": "astro preview",
+    "deploy": "cf deploy",
     "test": "node --experimental-strip-types --test",
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^11.2.2",
+    "@astrojs/cloudflare": "^15.0.0",
     "astro": "^7.5.2"
   },
   "devDependencies": {
-    "@types/node": "^22.20.8"
+    "@types/node": "^22.20.8",
+    "cf": "^1.4.0"
+  },
+  "allowScripts": {
+    "workerd@1.20261217.1": true
   }
 }
