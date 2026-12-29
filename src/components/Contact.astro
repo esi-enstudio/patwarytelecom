@@ -80,6 +80,21 @@ const phoneHref = `tel:${phoneDigits.length === 11 && phoneDigits.startsWith('01
 	</div>
 </section>
 
+<section class="contact-map-section" aria-label="Banglalink Distribution House map">
+	<div class="contact-map-frame">
+		<iframe
+			src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3643.515214212588!2d90.98501151644084!3d24.048154777134144!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x37541d38cad4b42d%3A0xf775d14d6b29d6ac!2sBanglalink%20Distribution%20House!5e0!3m2!1sen!2sbd!4v1798528386677!5m2!1sen!2sbd"
+			width="600"
+			height="450"
+			style="border:0;"
+			allowfullscreen=""
+			loading="lazy"
+			referrerpolicy="strict-origin-when-cross-origin"
+			title="Banglalink Distribution House location"
+		></iframe>
+	</div>
+</section>
+
 <style>
 	.contact-grid {
 		display: grid;
@@ -175,6 +190,21 @@ const phoneHref = `tel:${phoneDigits.length === 11 && phoneDigits.startsWith('01
 		color: #c9c1bd;
 		line-height: 1.8;
 		margin-bottom: 26px;
+	}
+
+	.contact-map-section {
+		padding: 0;
+	}
+
+	.contact-map-frame {
+		width: 100%;
+		height: clamp(320px, 45vw, 560px);
+	}
+
+	.contact-map-frame iframe {
+		width: 100%;
+		height: 100%;
+		border: 0;
 	}
 
 	.action-btns {

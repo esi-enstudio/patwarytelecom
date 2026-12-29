@@ -2,16 +2,17 @@
 import { BANGLALINK_INTERNET_OFFERS_URL } from '../lib/content.ts';
 
 const links = [
-	{ href: '#operations', label: 'আমাদের কাজ' },
+	{ href: '/#operations', label: 'আমাদের কাজ' },
 	{ href: BANGLALINK_INTERNET_OFFERS_URL, label: 'অফারসমূহ', external: true },
-	{ href: '#about', label: 'আমাদের সম্পর্কে' },
-	{ href: '#contact', label: 'যোগাযোগ' },
+	{ href: '/#about', label: 'আমাদের সম্পর্কে' },
+	{ href: '/customer-care', label: 'কাস্টমার কেয়ার' },
+	{ href: '/#contact', label: 'যোগাযোগ' },
 ];
 ---
 
 <header class="site-header">
 	<div class="container nav-wrap">
-		<a class="brand" href="#home" aria-label="Patwary Telecom হোম">
+		<a class="brand" href="/" aria-label="Patwary Telecom হোম">
 			<span class="brand-mark" aria-hidden="true">
 				<svg viewBox="0 0 32 32" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<rect width="32" height="32" rx="9" fill="#F05A28"/>
@@ -36,7 +37,7 @@ const links = [
 					<li><a class="nav-link" href={link.href} target={link.external ? '_blank' : undefined} rel={link.external ? 'noopener noreferrer' : undefined}>{link.label}</a></li>
 				))}
 			</ul>
-			<a class="btn btn-primary nav-cta" href="#contact">যোগাযোগ করুন</a>
+			<a class="btn btn-primary nav-cta" href="/#contact">যোগাযোগ করুন</a>
 		</nav>
 	</div>
 </header>
